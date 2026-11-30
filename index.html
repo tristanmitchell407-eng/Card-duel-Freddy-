@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Card Duel (friends)</title>
+<style>
+:root{--bg:#f4f1ea;--fg:#1c1b22;--sf:#fff;--bd:#d6d0c2;--ac:#b4302b;--mu:#6b6860;--mo:#c98a2b;--sp:#2a8f86;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15131c;--fg:#ece8f5;--sf:#221f2e;--bd:#3a3550;--ac:#e8574f;--mu:#9a95ad;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15131c;--fg:#ece8f5;--sf:#221f2e;--bd:#3a3550;--ac:#e8574f;--mu:#9a95ad;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif;max-width:640px;margin:auto;padding:8px}
+h1{font-size:20px;margin:4px 0}h3{margin:6px 0}
+button,input,select{font:inherit;color:var(--fg);background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
+button{cursor:pointer;background:var(--ac);color:#fff;border:0;font-weight:600;margin:3px 3px 3px 0}
+button.t{background:var(--sf);color:var(--fg);border:1px solid var(--bd)}button.t.on{background:var(--fg);color:var(--bg)}
+button:disabled{opacity:.4}
+.pnl,.pn{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px;margin:6px 0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}input,select{width:100%;box-sizing:border-box}
+.row{display:flex;gap:6px;overflow-x:auto;padding:4px;min-height:112px;align-items:flex-start}
+.c{width:80px;min-height:104px;box-sizing:border-box;border:2px solid var(--bd);border-radius:8px;background:var(--sf);padding:4px;text-align:center;font-size:11px;flex:none;cursor:pointer}
+.c.M{border-color:var(--mo)}.c.S{border-color:var(--sp)}.c.sel{outline:3px solid var(--ac)}.c.dim{opacity:.55}
+.c .a{font-size:28px}.mu{color:var(--mu);font-size:13px}.lp{font-weight:700;color:var(--ac);font-size:17px}
+.lib{display:flex;gap:8px;align-items:center;margin:6px 0}.ban{font-weight:700;text-align:center;padding:6px}.zr{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:4px 0}.zn .c{width:100%;min-width:0;font-size:9px;min-height:84px;padding:2px}.zn .a{font-size:20px}.zn{min-height:92px;border:1px dashed var(--bd);border-radius:8px;display:flex;justify-content:center;padding:2px}.zn.sz{min-height:84px}.pnl .row{min-height:0}
+.dk{display:flex;align-items:center;gap:6px;margin:4px 0}.dk b{min-width:22px;text-align:center}
+</style><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script></head><body>
+<h1>⚔️ Card Duel</h1><div class="pnl"><div class="g2"><input id="nm" placeholder="Your name" maxlength="20"><button class="t" id="inv">Invite friends</button></div><div class="g2"><input id="jc" placeholder="Friend's room code"><button class="t" id="jn">Join</button></div><div id="ns" class="mu"></div></div>
+<div><button class="t on" data-tab="duel">Duel</button><button class="t" data-tab="cards">Cards</button><button class="t" data-tab="deck">Deck</button><label class="mu" style="margin-left:8px"><input type="checkbox" id="snd" style="width:auto"> Sound</label></div>
+<div id="duel"><p class="mu">Connecting…</p></div>
+<div id="deckv" hidden></div>
+<div id="cards" hidden>
+ <div class="pnl"><h3>Make a card</h3>
+  <input id="n" placeholder="Card name" maxlength="24">
+  <div class="g2"><select id="t"><option value="M">Monster</option><option value="S">Spell</option></select><input id="art" placeholder="Art emoji 🐉" maxlength="4"></div>
+  <div class="g2" id="st"><input id="atk" type="number" placeholder="ATK (0-5000)"><input id="def" type="number" placeholder="DEF (0-5000)"></div>
+  <div class="g2"><select id="fk"><option value="">No effect</option><option value="dmg">Damage opponent</option><option value="heal">Heal yourself</option><option value="draw">Draw cards</option><option value="destroy">Destroy their strongest</option><option value="boost">Boost ATK</option><option value="ss">Special summon</option><option value="add">Add to hand from deck</option><option value="equip">Equip (amount = ATK bonus)</option></select><input id="fn" type="number" placeholder="Amount"></div><div class="g2"><input id="tg" placeholder="Target card name or tag"><select id="src"><option value="deck,gy,hand">From deck/gy/hand</option><option value="deck">From deck</option><option value="gy">From graveyard</option><option value="hand">From hand</option><option value="xd">From extra deck</option></select></div><input id="tag" placeholder="This card's tags (e.g. cyberwear david)" maxlength="40"><div id="xr"></div><div id="ar"></div><button class="t" id="axe">+ Effect</button><button class="t" id="aau">+ Aura</button><div class="mu">When special summoned as a monster (spells use the ATK/DEF above):</div><div id="mxr"></div><label class="mu"><input type="checkbox" id="xdb" style="width:auto"> Extra deck card (Standout archetype)</label><label class="mu"><input type="checkbox" id="ed" style="width:auto"> Equip: if the monster dies, summon this card and return that monster to the deck</label><div class="g2"><input id="prt" placeholder="Protect tag from attacks"><label class="mu"><input type="checkbox" id="pro" style="width:auto"> only if it began as a spell</label></div>
+  <input id="tx" placeholder="Flavor text (optional)" maxlength="80">
+  <div id="pv" class="row" style="min-height:0"></div>
+  <button id="sv">Save to shared library</button> <span id="sm" class="mu"></span>
+ </div>
+ <h3>Library</h3><div id="lib"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cl=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v||0))),OP=x=>x==='a'?'b':'a',clone=o=>JSON.parse(JSON.stringify(o));
+const FK=['dmg','heal','draw','destroy','boost','ss','add','steal','sande','equip','regain','arrow','choice','massdes','scooper'];
+const KO='<option value="">No effect</option><option value="dmg">Damage opponent</option><option value="heal">Heal yourself</option><option value="draw">Draw cards</option><option value="destroy">Destroy their strongest</option><option value="boost">Boost ATK</option><option value="ss">Special summon</option><option value="add">Add to hand from deck</option><option value="equip">Equip (amount = ATK bonus)</option>',SO='<option value="deck,gy,hand">deck/gy/hand</option><option value="deck">deck</option><option value="gy">graveyard</option><option value="hand">hand</option><option value="xd">extra deck</option>';
+const effRow=c=>`<div class="${c}"><div class="g2"><select>${KO}</select><input type="number" placeholder="Amount"></div><div class="g2"><input placeholder="Target name/tag"><select>${SO}</select></div></div>`;
+const fxv=(k,v)=>k==='draw'?cl(v||1,1,3):k==='destroy'?0:(k==='ss'||k==='add')?cl(v||1,1,9):k==='equip'?cl(v,0,3000):(v||500);
+const readE=d=>{const q=d.querySelectorAll('select,input'),k=q[0].value;return k?{k,n:fxv(k,q[1].value),tg:q[2].value,src:q[3].value}:null};
+const dsc=c=>[fxT(c),...(c.xs||[]).map(y=>fxT({...c,fx:y})),...(c.au||[]).map(u=>`Aura: ${u.t==='self'?'self':u.t} ${u.n>0?'+':''}${u.n} ATK.`),c.pr?`Protects ${c.pr.t} from attacks${c.pr.os?' (if ex-spell)':''}.`:'',c.mx?`As monster: ${fxT({...c,t:'M',fx:c.mx})}`:'',c.ed?'If the equipped monster dies: revive this card, monster returns to deck.':'',c.xd?'Standout: extra deck card, summoned by other cards.':''].filter(Boolean).join(' ');
+const prot=(s,p,m)=>s.p[p].field.some(y=>{const r=s.cards[y.c].pr;return r&&(!r.os||m.os)&&match({name:'',tag:s.cards[m.c].tag},r.t)});
+function die(s,p,m,eff){const P=s.p[p],k=P.field.indexOf(m);if(k<0)return false;if(eff&&s.cards[m.c].nd&&s.p.a.field.concat(s.p.b.field).some(y=>y!==m&&match(tagOf(s.cards[y.c]),'animatronic'))){s.log.unshift(s.cards[m.c].name+' cannot be destroyed by effects');return false}P.field.splice(k,1);let back=false;(m.eq||[]).forEach(id=>{const c=s.cards[id];if(c.ed&&P.field.length<5){const n=mkMon(s,id);n.os=1;P.field.push(n);back=true;s.log.unshift(c.name+' revives!');qp(s,{p,k:'pos',u:n.u,mn:c.name},true);if(c.mx)fx(s,p,c,n,c.mx)}else P.gy.push(id)});if(back){P.deck.push(m.c);shuf(P.deck)}else P.gy.push(m.c);return true}
+const match=(c,t)=>!!c&&!!t&&(c.name.toLowerCase()===t||c.id===t||(c.tag||'').split(' ').includes(t));
+const exh=x=>x.fresh||x.pos==='d'||(x.done||0)>=Math.max(x.sv?2:1,x.ma||1);
+const eatk=(s,p,m)=>{let a=m.atk;(m.eq||[]).forEach(id=>a+=s.cards[id].fx.n||0);s.p[p].field.forEach(y=>(s.cards[y.c].au||[]).forEach(u=>{if(u.t==='self'?y===m:(!u.o||y!==m)&&u.t.split(' ').some(t=>match({name:'',tag:s.cards[m.c].tag},t)))a+=u.n}));return a};
+const strong=(s,p)=>{let k=-1,b=-1;s.p[p].field.forEach((m,i)=>{const a=eatk(s,p,m);if(a>b){b=a;k=i}});return k};
+const rm=(P,m)=>{const s=CUR;die(s,s.p.a===P?'a':'b',m)};
+const optIds=(s,pd)=>[...new Set(s.p[pd.p][pd.src||'deck'].filter(id=>!pd.tg||match(s.cards[id],pd.tg)))];
+const cnt=x=>ST.concat(custom).reduce((a,c)=>a+(!!c.xd===x?(deck[c.id]||0):0),0);
+const tagOf=c=>({name:'',tag:c.tag});
+const mt=(c,f)=>(!f.tg||match(c,f.tg))&&!(f.nx||'').split(' ').some(t=>t&&match(c,t));
+const qp=(s,x,front)=>{s.pend=s.pend||[];front?s.pend.unshift(x):s.pend.push(x)};
+const mkMon=(s,id,pos)=>{const c=s.cards[id];s.uid=(s.uid||0)+1;return{u:s.uid,c:id,atk:c.atk,fresh:true,done:0,ma:c.ma||0,pos:pos||null,born:s.tn||0,dd:0}};
+const edef=(s,m)=>s.cards[m.c].def+(m.dd||0);
+const smOK=(s,p,c)=>{const nm=s.p[p].field.some(x=>s.cards[x.c].sl);return nm&&match(c,'animatronic')?(s.sm||0)<3:(s.sm||0)<1};
+function onSummon(s,p,c,m){if(c.t==='M'&&c.fx)fx(s,p,c,m);else if(c.t==='S'&&c.mx)fx(s,p,c,m,c.mx)}
+function place(s,p,id,pos){const P=s.p[p],c=s.cards[id];if(P.field.length>=5){P.gy.push(id);return}const m=mkMon(s,id,pos);if(c.t==='S')m.os=1;P.field.push(m);s.log.unshift('Summon: '+c.name);onSummon(s,p,c,m);if(!pos)qp(s,{p,k:'pos',u:m.u,mn:c.name},true);return m}
+function sOpts(s,p,f){const P=s.p[p],o=[];String(f.src).split(',').forEach(z=>(P[z]||[]).forEach(id=>{if(mt(s.cards[id],f)&&!o.some(x=>x.z===z&&x.id===id))o.push({z,id})}));return o}
+function resolvePick(s,p,f,op){const P=s.p[p],Z=P[op.z],i=Z?Z.indexOf(op.id):-1;if(i<0)return;if(f.k==='ss'&&P.field.length>=5)return;Z.splice(i,1);if(f.k==='ss')place(s,p,op.id,null);else{P.hand.push(op.id);s.log.unshift(s.names[p]+' adds '+s.cards[op.id].name+' to hand')}}
+function ss(s,p,f,front){const P=s.p[p],isS=f.k==='ss';if(isS&&P.field.length>=5)return;const n=f.n>1?f.n:1;
+ if(isS&&n>1){let left=n;for(const z of String(f.src).split(',')){while(left>0&&P.field.length<5){const i=P[z].findIndex(id=>mt(s.cards[id],f));if(i<0)break;place(s,p,P[z].splice(i,1)[0],null);left--}}return}
+ const o=sOpts(s,p,f);if(!o.length)return;if(o.length===1)resolvePick(s,p,{k:f.k},o[0]);else qp(s,{p,k:'pick',a:f.k,f:{k:f.k},o},front)}
+function evCheck(s,p){const C=s.cards;[...s.p[p].field].forEach(m=>{const e=C[m.c].ev;if(!e||s.tn-m.born<2||s.status==='over')return;const f={k:'ss',tg:e.tg,src:e.src,n:1};if(!sOpts(s,p,f).length)return;if(e.opt)qp(s,{p,k:'opt',a:'ev',u:m.u,txt:C[m.c].name+' survived a turn. '+e.txt});else{if(e.self)die(s,p,m,true);ss(s,p,f)}})}
+function spellTrig(s,p,id){const q=OP(p),C=s.cards,G=s.p[p].gy;s.p[q].field.forEach(m=>{if(!C[m.c].ch||m.cu===s.tn||edef(s,m)<1100||G[G.length-1]!==id)return;qp(s,{p:q,k:'opt',a:'chica',u:m.u,sid:id,txt:s.names[p]+' activated '+C[id].name+'. Remove 1100 DEF from '+C[m.c].name+' to add that card to your hand?'})})}
+function scoop(s,p){const C=s.cards,all=s.p.a.field.length+s.p.b.field.length,an=s.p[p].field.some(x=>match(tagOf(C[x.c]),'animatronic'));if(an&&all>=2)qp(s,{p,k:'mon',a:'scA1',own:1,tag:'animatronic',txt:'Scooper: destroy one of your animatronic monsters.'});else if(all>0)qp(s,{p,k:'mon',a:'scB',own:0,tag:'',txt:'Scooper: destroy one monster.'})}
+function pendHtml(pd,C){const T=x=>`<div class=\"pnl\"><b>${esc(x)}</b>`;
+ if(pd.k==='pick')return T(pd.a==='ss'?'Special summon which card?':pd.a==='chica'?'Destroy which spell? (+500 DEF)':pd.a==='regain'?'Return which card to your hand?':'Add which card to your hand?')+`<div class=\"row\">${pd.o.map((x,i)=>`<div data-act=\"pick\" data-i=\"${i}\">${tile(C[x.id])}<div class=\"mu\">${{deck:'deck',gy:'graveyard',hand:'hand',xd:'extra deck',eq:'on field'}[x.z]}</div></div>`).join('')}</div>${pd.skip?'<button class=\"t\" data-act=\"pskip\">Cancel</button>':''}</div>`;
+ if(pd.k==='pos')return T('Position for '+pd.mn)+'<button data-act=\"posc\" data-v=\"a\">Attack position</button><button data-act=\"posc\" data-v=\"d\">Defense position</button></div>';
+ if(pd.k==='opt')return T(pd.txt)+'<button data-act=\"optc\" data-v=\"y\">Activate</button><button class=\"t\" data-act=\"optc\" data-v=\"n\">Decline</button></div>';
+ if(pd.k==='ch')return T('Choose one effect')+pd.a.map((f,i)=>`<div><button data-act=\"chc\" data-i=\"${i}\">${esc(f.l||f.k)}</button></div>`).join('')+'</div>';
+ if(pd.k==='mon')return T(pd.txt+(pd.got?' ('+pd.got.length+'/'+pd.left+')':'')+' Tap a highlighted monster.')+(pd.skip?'<button class=\"t\" data-act=\"pskip\">Cancel</button>':'')+'</div>';
+ return ''}
+function fight(s,pa,i,pd,j){const C=s.cards,A=s.p[pa],D=s.p[pd],x=A.field[i],t=D.field[j],ea=eatk(s,pa,x),n=C[x.c].name,tn=C[t.c].name;
+ if(t.pos==='d'){const ed=edef(s,t);if(ea>ed){rm(D,t);s.log.unshift(`${n} destroys ${tn} (DEF)`)}else if(ea<ed){A.lp-=ed-ea;s.log.unshift(`${n} bounces off ${tn}`)}else s.log.unshift(`${n} and ${tn} hold`);return}
+ const et=eatk(s,pd,t);if(ea>et){D.lp-=ea-et;rm(D,t);s.log.unshift(`${n} destroys ${tn}`)}else if(ea<et){A.lp-=et-ea;rm(A,x);s.log.unshift(`${n} falls to ${tn}`)}else{rm(D,t);rm(A,x);s.log.unshift(`${n} and ${tn} destroy each other`)}}
+function renderDeck(){const L=ST.concat(custom),t=cnt(false),xt=cnt(true);$('#deckv').innerHTML=`<div class="pnl"><b>${t}</b>/40 main (min 20, max 3 each) · <b>${xt}</b>/5 extra (1 each)<br><button data-act="dsave"${t<20||t>40||!db||!me.id?' disabled':''}>Save deck</button><button class="t" data-act="dauto">Auto-fill</button> <span class="mu">${esc(dmsg)}</span></div>`+L.map(c=>`<div class="dk">${tile(c)}<button class="t" data-act="dm" data-id="${esc(c.id)}">−</button><b>${deck[c.id]||0}</b><button class="t" data-act="dp" data-id="${esc(c.id)}">+</button><span class="mu">${esc(dsc(c)||c.txt)}</span></div>`).join('')}
+const ST=[['Flame Whelp','🔥',1200,800],['Stone Guard','🗿',800,2000],['Storm Hawk','🦅',1800,1000],['Iron Colossus','🤖',2400,2000]].map((a,i)=>({id:'s'+i,name:a[0],t:'M',art:a[1],atk:a[2],def:a[3],fx:null,txt:''})).concat([
+{id:'s4',name:'Ember Mage',t:'M',art:'🧙',atk:1500,def:1200,fx:{k:'dmg',n:500},txt:''},
+{id:'s5',name:'Spark Bolt',t:'S',art:'⚡',atk:0,def:0,fx:{k:'dmg',n:800},txt:''},
+{id:'s6',name:'Healing Rain',t:'S',art:'🌧️',atk:0,def:0,fx:{k:'heal',n:1000},txt:''},
+{id:'s7',name:'Pot of Plenty',t:'S',art:'🏺',atk:0,def:0,fx:{k:'draw',n:2},txt:''},
+{id:'s8',name:'Smite',t:'S',art:'☄️',atk:0,def:0,fx:{k:'destroy',n:0},txt:''},
+{id:'s9',name:'Battle Cry',t:'S',art:'📯',atk:0,def:0,fx:{k:'boost',n:500},txt:''},
+{id:'p1',name:'Cyberpunk V',t:'M',art:'🕶️',atk:1900,def:1600,tag:'cyberpunk david cyber',fx:{k:'add',tg:'cyberwear',src:'deck'},txt:''},
+{id:'p2',name:'David',t:'M',art:'🎸',atk:1800,def:1000,tag:'cyberpunk david cyber',fx:null,txt:'Placeholder stats, change me.'},
+{id:'p3',name:'D',t:'M',art:'🅳',atk:1000,def:500,tag:'david d',fx:{k:'ss',tg:'capri',src:'deck,gy,hand'},au:[{t:'cyberwear',n:400},{t:'cyberpunk',n:100},{t:'self',n:1000}],pr:{t:'cyberwear',os:1},txt:'Cyberwear monsters that began as spells cannot be attacked.'},
+{id:'p4',name:'Cyberwear Capri',t:'S',art:'🦾',atk:800,def:800,tag:'cyberwear cyber capri',fx:{k:'steal',n:0,tg:'',src:'deck'},x:{k:'buff',t:'david',n:200},mx:{k:'ss',n:0,tg:'cyber',src:'deck,gy,hand'},txt:'Your D, David and V gain 200 ATK. As a monster (via D): special summon a Cyber card.'},
+{id:'p5',name:'Cyberwear Sandevistan',t:'S',art:'⏱️',atk:0,def:0,tag:'cyberwear cyber',fx:{k:'sande',n:0},txt:'Attached monster attacks twice. On non-David/Cyberpunk monsters, roll d4 each turn: a 4 means cyberpsychosis.'},
+{id:'p6',name:'Trauma Team Cyberpunk',t:'S',art:'🚑',atk:1200,def:1000,tag:'trauma cyberpunk cyber',fx:{k:'equip',n:0},ed:1,mx:{k:'ss',n:9,tg:'trauma',src:'deck,gy,hand'},txt:''},
+{id:'p7',name:'Trauma Team Medic',t:'M',art:'🩺',atk:1100,def:1400,tag:'trauma cyberpunk',fx:{k:'heal',n:800},xs:[{k:'regain',n:1,tg:'',src:'gy'}],txt:'On summon: gain 800 LP, then return a card from your graveyard to your hand.'},
+{id:'p8',name:'Trauma Team Troop',t:'M',art:'🔫',atk:1500,def:1300,tag:'trauma cyberpunk',fx:null,au:[{t:'trauma cyberpunk david',n:300,o:1}],txt:'Your other Trauma Team, Cyberpunk, D and David monsters gain 300 ATK.'},
+{id:'p9',name:'Cyberwear Mantis Blades',t:'S',art:'🗡️',atk:900,def:600,tag:'cyberwear cyber',fx:{k:'equip',n:600},txt:''},
+{id:'p10',name:'Cyberwear Monowire',t:'S',art:'🧵',atk:700,def:700,tag:'cyberwear cyber',fx:{k:'destroy',n:0},txt:''},
+{id:'p11',name:'Cyberwear Kiroshi Optics',t:'S',art:'👁️',atk:600,def:900,tag:'cyberwear cyber',fx:{k:'add',n:1,tg:'cyberwear',src:'deck'},txt:''},
+{id:'p12',name:'Cyberwear Resurrection Chip',t:'S',art:'💾',atk:500,def:500,tag:'cyberwear cyber',fx:{k:'ss',n:1,tg:'cyberpunk',src:'gy'},txt:''},
+{id:'p14',name:'Ripperdoc',t:'M',art:'💉',atk:1200,def:1100,tag:'cyberpunk cyber',fx:null,txt:'Once per turn: install an equip card or Sandevistan from your hand on a Cyberpunk monster, D or David.'},
+{id:'p15',name:'Stand: Crusader Fist',t:'M',art:'👊',atk:2400,def:1800,tag:'standout',xd:1,ma:2,fx:null,txt:'Barrage: attacks twice per turn.'},
+{id:'p16',name:'Stand: Crimson Phantom',t:'M',art:'👻',atk:1800,def:1200,tag:'standout',xd:1,fx:{k:'dmg',n:1000},txt:'Burst: deals damage on summon.'},
+{id:'p17',name:'Stand: Chronos Hand',t:'M',art:'⏳',atk:2000,def:2000,tag:'standout',xd:1,fx:{k:'steal',n:0},txt:'Time stop: take control of their strongest monster until end of turn.'},
+{id:'p18',name:'Stand: Golden Requiem',t:'M',art:'🌟',atk:3000,def:2500,tag:'standout',xd:1,fx:{k:'heal',n:1000},txt:'Requiem: restores your LP.'},
+{id:'p19',name:'Stand Arrow',t:'S',art:'🏹',atk:0,def:0,tag:'standarrow',fx:{k:'arrow',n:0},txt:'Destroy any monster you choose. If a Standout is in your extra deck, a random one awakens. If not, the monster is simply destroyed.'},
+{id:'p20',name:'Stand User Recruit',t:'M',art:'🧍',atk:1300,def:1100,tag:'standuser',fx:{k:'ss',n:1,tg:'standout',src:'xd'},txt:'On summon: awaken a Standout from your extra deck.'},
+{id:'a1',name:'Toy Freddy',t:'M',art:'🧸',atk:1000,def:1000,tag:'animatronic freddy toy',fx:null,ev:{opt:0,self:1,tg:'base',src:'deck',txt:'Destroy it and summon Freddy from your deck.'},txt:'If it survives until your next turn: destroy it and summon one Freddy from your deck.'},
+{id:'a2',name:'Freddy',t:'M',art:'🐻',atk:2000,def:2000,tag:'animatronic freddy base',fx:null,ev:{opt:1,self:1,tg:'withered',src:'deck',txt:'You may destroy it and summon Withered Freddy from your deck.'},txt:'If it survives one turn, you can destroy it and summon one Withered Freddy from your deck.'},
+{id:'a3',name:'Withered Freddy',t:'M',art:'🥀',atk:2500,def:2500,tag:'animatronic freddy withered',fx:null,ev:{opt:1,self:0,tg:'nightmare',src:'xd',txt:'You may special summon Nightmare Freddy from your extra deck.'},txt:'If it survives one turn, you can special summon one Nightmare Freddy from your extra deck. (Stats are a placeholder.)'},
+{id:'a4',name:'Nightmare Freddy',t:'M',art:'👹',atk:3000,def:3000,tag:'animatronic freddy nightmare',xd:1,nd:1,sl:1,fx:null,txt:'Cannot be destroyed by card effects unless there are no other Freddy/animatronic monsters on the field. While on your field you can Normal Summon up to 3 animatronic/Freddy monsters per turn.'},
+{id:'a5',name:'Scooper',t:'S',art:'🔧',atk:0,def:0,tag:'animatronic scooper',fx:{k:'scooper',n:0},txt:'If you control an animatronic: destroy one of your animatronic monsters, then one other monster on the field, to summon an animatronic from your extra deck. If you do not: destroy one monster. Treated as an animatronic card.'},
+{id:'a6',name:'Animatronic Gangle',t:'M',art:'🎀',atk:1500,def:1200,tag:'animatronic',fx:{k:'choice',a:[{k:'ss',tg:'freddy',nx:'withered nightmare',src:'deck,gy,hand',n:1,l:'Special summon a Freddy (not Withered/Nightmare)'},{k:'add',tg:'animatronic',nx:'withered nightmare',src:'deck',n:1,l:'Add an animatronic / Scooper / Freddy to hand (not Withered/Nightmare)'}]},txt:'On summon, choose: special summon a Freddy, or add an animatronic/Scooper/Freddy to your hand (not Withered or Nightmare). Stats are a placeholder.'},
+{id:'a7',name:'Animatronic Toy Chica',t:'M',art:'🐥',atk:1200,def:1000,tag:'animatronic',ch:1,fx:null,txt:'Click to activate: destroy a spell from your hand or field to add 500 DEF. Once per turn, when the opponent activates a spell: remove 1100 DEF to add that card to your hand. Stats are a placeholder.'},
+{id:'a8',name:'Mass Animatronic',t:'M',art:'🔩',atk:1700,def:1300,tag:'animatronic',fx:{k:'massdes',n:0},txt:'On summon: destroy one animatronic monster, then summon an animatronic/Freddy (not Withered or Nightmare). Stats are a placeholder.'},
+{id:'a9',name:'Purple Guy',t:'M',art:'🟣',atk:3500,def:3000,tag:'animatronic purple',xd:1,fx:null,txt:'Can be summoned from the extra deck by returning 3 Freddy/animatronic monsters you control to the deck/extra deck. Stats are a placeholder.'}]);
+let db,me={id:null,name:'Guest',isOwner:false},g=null,custom=[],sel=null,tab='duel',note='',dmsg='',deck={},CUR,FORCE=null,botT=0,tgt=null,rip=false;
+const fxT=c=>{const f=c.fx;if(!f)return '';const m=c.t==='M';return (m?'On summon: ':'')+({dmg:`deal ${f.n} damage to opponent.`,heal:`gain ${f.n} LP.`,draw:`draw ${f.n}.`,destroy:`destroy opponent's strongest monster.`,boost:(m?'this monster':'your strongest monster')+` gains ${f.n} ATK.`,ss:`special summon "${f.tg}" from ${String(f.src).replace(/,/g,'/')}.`,add:`add "${f.tg}" from deck to hand.`,steal:`take control of their strongest monster until end of turn.`,sande:`add a David to hand or attach to a monster (2 attacks).`,equip:`equip to a monster${f.n?' (+'+f.n+' ATK)':''}.`,regain:`return a card from your graveyard to your hand.`}[f.k]||'')};
+const cfx=f=>f&&FK.includes(f.k)?{k:f.k,n:cl(f.n,0,3000),tg:String(f.tg||'').toLowerCase().slice(0,30),src:['deck','gy','hand','xd','deck,gy,hand'].includes(f.src)?f.src:'deck,gy,hand',nx:String(f.nx||'').toLowerCase().slice(0,40)}:null;
+const clean=d=>({id:String(d.id||'').slice(0,40),name:String(d.name||'?').slice(0,24),t:d.t==='S'?'S':'M',atk:cl(d.atk,0,5000),def:cl(d.def,0,5000),art:Array.from(String(d.art||'❓')).slice(0,2).join(''),fx:cfx(d.fx),xs:(d.xs||[]).slice(0,3).map(cfx).filter(Boolean),mx:cfx(d.mx),au:(d.au||[]).slice(0,3).map(u=>({t:String(u.t||'self').toLowerCase().slice(0,30),n:cl(u.n,-3000,3000)})),pr:d.pr&&d.pr.t?{t:String(d.pr.t).toLowerCase().slice(0,30),os:!!d.pr.os}:null,ed:!!d.ed,xd:!!d.xd,tag:String(d.tag||'').toLowerCase().slice(0,40),txt:String(d.txt||'').slice(0,80)});
+const cmap=()=>{const m={};ST.concat(custom).forEach(c=>m[c.id]=c);return m};
+const tile=(c,o={})=>`<div class="c ${c.t}${o.s?' sel':''}${o.d?' dim':''}" title="${esc(c.name+(c.t==='M'?' ATK '+c.atk+' DEF '+c.def:' (Spell)')+' - '+dsc(c)+' '+(c.txt||''))}"${o.z?` data-z="${o.z}" data-i="${o.i}"`:''}><div class="a">${esc(c.art)}</div><b>${esc(c.name)}</b><div>${(c.t==='M'||o.atk!=null)?(o.atk??c.atk)+'/'+(o.def??c.def):'Spell'}${o.m||''}</div></div>`;
+const seat=()=>g&&me.id?(g.seats.a===me.id?'a':g.seats.b===me.id?'b':null):null;
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const save=s=>{s.log=(s.log||[]).slice(0,8);sel=null;tgt=null;rip=false;return db.doc('games/main').set(s).catch(()=>{})};
+function dr(s,p,n){for(let i=0;i<n;i++){const P=s.p[p];if(!P.deck.length){s.status='over';s.winner=OP(p);s.log.unshift(s.names[p]+' ran out of cards!');return}P.hand.push(P.deck.pop())}}
+function fx(s,p,c,mon,f0){const f=f0||c.fx;if(!f)return;const P=s.p[p],Q=s.p[OP(p)];
+ if(f.k==='dmg')Q.lp-=f.n;else if(f.k==='heal')P.lp+=f.n;else if(f.k==='draw')dr(s,p,f.n);
+ else if(f.k==='destroy'&&Q.field.length){let k=0;Q.field.forEach((m,i)=>{if(m.atk>Q.field[k].atk)k=i});die(s,OP(p),Q.field[k],true)}
+ else if(f.k==='boost'){const m=mon||P.field.reduce((a,b)=>!a||b.atk>a.atk?b:a,null);if(m)m.atk+=f.n}
+ if(f.k==='ss'||f.k==='add'||f.k==='regain')ss(s,p,f.k==='regain'?{...f,src:'gy'}:f);else if(f.k==='choice')qp(s,{p,k:'ch',a:f.a});else if(f.k==='massdes')qp(s,{p,k:'mon',a:'mass',own:0,tag:'animatronic',txt:'Destroy one animatronic monster.'});else if(f.k==='scooper')scoop(s,p);else if(f.k==='steal'){const k=strong(s,OP(p));if(k>=0&&P.field.length<5){const m=Q.field.splice(k,1)[0];m.ret=1;m.fresh=false;m.done=0;P.field.push(m)}}
+ if(!f0&&c.xs)c.xs.forEach(y=>fx(s,p,c,mon,y));
+ if(c.x&&c.x.k==='buff'&&!f0)P.field.forEach(m=>{if(match({name:'',tag:s.cards[m.c].tag},c.x.t))m.atk+=c.x.n});
+ s.log.unshift(c.name+': '+fxT(f0?{...c,fx:f0,t:'M'}:c))}
+function win(s,mover){['a','b'].forEach(x=>{if(s.p[x].lp<=0){s.p[x].lp=0}});const L=['a','b'].filter(x=>s.p[x].lp<=0);if(L.length&&s.status!=='over'){s.status='over';s.winner=L.length>1?mover:OP(L[0])}if(s.status==='over')s.log.unshift('🏆 '+s.names[s.winner]+' wins!')}
+function actP(fn){const ms=FORCE||seat(),pd=g&&g.pend&&g.pend[0];if(!pd||pd.p!==ms||g.status!=='play')return;const s=clone(g);CUR=s;fn(s,ms,OP(ms),s.cards,s.pend[0]);win(s,ms);save(s)}
+function act(fn,as,free){const ms=FORCE||seat();if(!g||g.status!=='play'||g.turn!==ms||(g.pend&&g.pend.length&&!free))return;const s=clone(g);CUR=s;fn(s,ms,OP(ms),s.cards);win(s,ms);save(s)}
+async function start(){const s=g?clone(g):null;if(!s||!s.seats.a||!s.seats.b)return;const m=cmap(),dk={},xk={};for(const k of ['a','b']){let c={};if(s.seats[k]==='bot'){ST.slice(0,14).forEach(x=>c[x.id]=2);['p10','p11','p14','p20'].forEach(x=>c[x]=2);ST.filter(x=>x.xd).forEach(x=>c[x.id]=1)}else try{const r=await db.collection('decks').doc(s.seats[k]).get();c=(r.exists&&r.data().counts)||{}}catch(e){}const d=[];const x=[];Object.keys(c).forEach(id=>{if(!m[id])return;if(m[id].xd){if(x.length<5&&!x.includes(id))x.push(id)}else for(let n=0;n<cl(c[id],0,3);n++)d.push(id)});if(d.length<20||d.length>40){note=s.names[k]+' needs a saved deck of 20-40 cards (Deck tab).';return render()}dk[k]=shuf(d);xk[k]=x}note='';const mk=k=>dk[k];
+ s.cards=m;s.p={a:{lp:8000,deck:mk('a'),xd:xk.a,hand:[],field:[],gy:[]},b:{lp:8000,deck:mk('b'),xd:xk.b,hand:[],field:[],gy:[]}};s.turn='a';s.tn=1;s.sm=0;s.status='play';s.pend=[];s.uid=0;s.winner=null;s.log=['Duel start!'];dr(s,'a',5);dr(s,'b',5);save(s)}
+const A={
+ sit(e){const s=g?clone(g):{status:'lobby',seats:{a:null,b:null},names:{a:'',b:''},log:[]},k=e.dataset.s;if(!me.id||s.seats[k]||seat())return;s.seats[k]=me.id;s.names[k]=me.name||'Player';save(s)},
+ start,
+ leave(e){const k=e.dataset.s;if(!g||!(g.seats[k]===me.id||me.isOwner||(g.seats[k]==='bot'&&seat())))return;const s=clone(g);s.seats[k]=null;s.names[k]='';s.status='lobby';delete s.p;delete s.cards;save(s)},
+ bot(e){const s=g?clone(g):{status:'lobby',seats:{a:null,b:null},names:{a:'',b:''},log:[]},k=e.dataset.s;if(!me.id||s.seats[k])return;s.seats[k]='bot';s.names[k]='Bot 🤖';save(s)},
+ tgt(e){tgt={k:e.dataset.k,i:+e.dataset.i};sel=null;render()},
+ tcancel(){tgt=null;rip=false;render()},
+ rip(){rip=true;sel=null;render()},
+ ripc(e){rip=false;tgt={k:'ripeq',i:+e.dataset.i};render()},
+ ripeq(e){act((s,m,o,C)=>{const P=s.p[m],i=+e.dataset.i,j=+e.dataset.j,id=P.hand[i],t=P.field[j],r=P.field.find(x=>x.c==='p14'&&!x.ra);if(!r||!t||!C[id]||!C[id].fx)return;const tg={name:'',tag:C[t.c].tag};if(!(match(tg,'cyberpunk')||match(tg,'david')))return;const k=C[id].fx.k;if(k==='equip'){P.hand.splice(i,1);(t.eq=t.eq||[]).push(id)}else if(k==='sande'){if(t.sv)return;P.hand.splice(i,1);P.gy.push(id);t.sv=1}else return;r.ra=1;s.log.unshift('Ripperdoc installs '+C[id].name+' on '+C[t.c].name)})},
+ arrow(e){act((s,m,o,C)=>{const P=s.p[m],i=+e.dataset.i,id=P.hand[i];if(!C[id]||!C[id].fx||C[id].fx.k!=='arrow')return;const side=e.dataset.z==='o'?o:m,t=s.p[side].field[+e.dataset.j];if(!t)return;P.hand.splice(i,1);P.gy.push(id);s.log.unshift('Stand Arrow pierces '+C[t.c].name);if(die(s,side,t,true)){const xs=(P.xd||[]).filter(x=>match(C[x],'standout'));if(xs.length&&P.field.length<5){const x=xs[Math.floor(Math.random()*xs.length)];P.xd.splice(P.xd.indexOf(x),1);s.log.unshift('A Stand awakens: '+C[x].name);place(s,m,x,null)}}spellTrig(s,m,id)})},
+ pick(e){actP((s,m,o,C,pd)=>{if(pd.k!=='pick')return;const op=pd.o[+e.dataset.i];if(!op)return;const P=s.p[m];
+  if(pd.a==='chica'){const mo=P.field.find(x=>x.u===pd.cu);if(op.z==='eq'){const h=P.field.find(x=>x.u===op.u),k=h&&h.eq?h.eq.indexOf(op.id):-1;if(k<0)return;h.eq.splice(k,1)}else{const k=P.hand.indexOf(op.id);if(k<0)return;P.hand.splice(k,1)}s.pend.shift();P.gy.push(op.id);if(mo)mo.dd=(mo.dd||0)+500;s.log.unshift('Toy Chica destroys '+C[op.id].name+' (+500 DEF)');return}
+  s.pend.shift();resolvePick(s,m,pd.f,op)})},
+ posc(e){actP((s,m,o,C,pd)=>{if(pd.k!=='pos')return;const mo=s.p[m].field.find(x=>x.u===pd.u);s.pend.shift();if(mo)mo.pos=e.dataset.v==='d'?'d':'a'})},
+ optc(e){actP((s,m,o,C,pd)=>{if(pd.k!=='opt')return;s.pend.shift();if(e.dataset.v!=='y')return;const P=s.p[m];
+  if(pd.a==='ev'){const mo=P.field.find(x=>x.u===pd.u);if(!mo)return;const ev=C[mo.c].ev;if(ev.self)die(s,m,mo,true);ss(s,m,{k:'ss',tg:ev.tg,src:ev.src,n:1},true)}
+  else if(pd.a==='chica'){const mo=P.field.find(x=>x.u===pd.u),Q=s.p[o];if(!mo||edef(s,mo)<1100)return;const k=Q.gy.lastIndexOf(pd.sid);if(k<0)return;Q.gy.splice(k,1);P.hand.push(pd.sid);mo.dd=(mo.dd||0)-1100;mo.cu=s.tn;s.log.unshift('Toy Chica takes '+C[pd.sid].name+' (-1100 DEF)')}})},
+ chc(e){actP((s,m,o,C,pd)=>{if(pd.k!=='ch')return;const f=pd.a[+e.dataset.i];if(!f)return;s.pend.shift();ss(s,m,f,true)})},
+ pskip(){actP((s,m,o,C,pd)=>{if(pd.skip)s.pend.shift()})},
+ monpick(e){actP((s,m,o,C,pd)=>{if(pd.k!=='mon')return;const side=e.dataset.z==='o'?o:m,t=s.p[side].field[+e.dataset.i];if(!t)return;if((pd.own&&side!==m)||(pd.tag&&!match(tagOf(C[t.c]),pd.tag))||(pd.got&&pd.got.includes(t.u)))return;
+  if(pd.a==='purple'){pd.got.push(t.u);if(pd.got.length<pd.left)return;s.pend.shift();const P=s.p[m];pd.got.forEach(u=>{const k=P.field.findIndex(x=>x.u===u);if(k<0)return;const mo=P.field.splice(k,1)[0];if(C[mo.c].xd)P.xd.push(mo.c);else P.deck.push(mo.c)});shuf(P.deck);const k=P.xd.findIndex(id=>match(C[id],'purple'));if(k>=0)place(s,m,P.xd.splice(k,1)[0],null);return}
+  s.pend.shift();if(!die(s,side,t,true))return;
+  if(pd.a==='scA1'){if(s.p.a.field.length+s.p.b.field.length>0)qp(s,{p:m,k:'mon',a:'scA2',own:0,tag:'',txt:'Scooper: destroy one other monster on the field.'},true);else ss(s,m,{k:'ss',tg:'animatronic',src:'xd',n:1},true)}
+  else if(pd.a==='scA2')ss(s,m,{k:'ss',tg:'animatronic',src:'xd',n:1},true);
+  else if(pd.a==='mass')ss(s,m,{k:'ss',tg:'animatronic',nx:'withered nightmare',src:'deck,gy,hand',n:1},true)})},
+ pos(e){act((s,m)=>{const x=s.p[m].field[+e.dataset.i];if(!x||x.fresh||x.pc)return;x.pos=x.pos==='d'?'a':'d';x.pc=1;s.log.unshift('Position changed')})},
+ chicaA(e){act((s,m,o,C)=>{const P=s.p[m],x=P.field[+e.dataset.i];if(!x||!C[x.c].ch)return;const op=[];P.hand.forEach(id=>{if(C[id].t==='S')op.push({z:'hand',id})});P.field.forEach(h=>(h.eq||[]).forEach(id=>op.push({z:'eq',id,u:h.u})));if(op.length)qp(s,{p:m,k:'pick',a:'chica',cu:x.u,skip:1,o:op})})},
+ purple(){act((s,m,o,C)=>{const P=s.p[m];if(!(P.xd||[]).some(id=>match(C[id],'purple'))||P.field.filter(x=>match(tagOf(C[x.c]),'animatronic')).length<3)return;qp(s,{p:m,k:'mon',a:'purple',own:1,tag:'animatronic',left:3,got:[],skip:1,txt:'Return 3 Freddy/animatronic monsters to summon Purple Guy.'})})},
+ eq(e){act((s,m,o,C)=>{const P=s.p[m],i=+e.dataset.i,j=+e.dataset.j,id=P.hand[i],t=P.field[j];if(!C[id]||!C[id].fx||C[id].fx.k!=='equip'||!t)return;P.hand.splice(i,1);(t.eq=t.eq||[]).push(id);s.log.unshift(C[id].name+' equipped to '+C[t.c].name)})},
+ sand(e){act((s,m,o,C)=>{const P=s.p[m],i=+e.dataset.i,j=+e.dataset.j,id=P.hand[i];if(!C[id]||!C[id].fx||C[id].fx.k!=='sande')return;if(j<0){const k=P.deck.findIndex(x=>match(C[x],'david'));if(k<0)return;P.hand.splice(i,1);P.gy.push(id);ss(s,m,{k:'add',tg:'david',src:'deck',n:1});spellTrig(s,m,id);return}const t=P.field[j];if(!t||t.sv)return;P.hand.splice(i,1);P.gy.push(id);t.sv=1;s.log.unshift('Sandevistan attached to '+C[t.c].name);spellTrig(s,m,id)})},
+ dp(e){const id=e.dataset.id,c=ST.concat(custom).find(x=>x.id===id);if(!c)return;const lim=c.xd?1:3,cap=c.xd?5:40;if((deck[id]||0)<lim&&cnt(!!c.xd)<cap)deck[id]=(deck[id]||0)+1;renderDeck()},
+ dm(e){const id=e.dataset.id;if(deck[id]>1)deck[id]--;else delete deck[id];renderDeck()},
+ dauto(){deck={};ST.slice(0,14).forEach(c=>deck[c.id]=2);renderDeck()},
+ async dsave(){try{await db.collection('decks').doc(me.id).set({counts:deck});dmsg='Saved!'}catch(x){dmsg='Could not save.'}renderDeck()},
+ sum(e){act((s,m,o,C)=>{const P=s.p[m],id=P.hand[+e.dataset.i],c=C[id];if(!c||c.t!=='M'||P.field.length>=5||!smOK(s,m,c))return;P.hand.splice(+e.dataset.i,1);const mon=mkMon(s,id,e.dataset.p==='d'?'d':'a');P.field.push(mon);s.sm=(s.sm||0)+1;s.log.unshift(s.names[m]+' summons '+c.name);onSummon(s,m,c,mon)})},
+ spl(e){act((s,m,o,C)=>{const P=s.p[m],id=P.hand[+e.dataset.i],c=C[id];if(!c||c.t!=='S')return;P.hand.splice(+e.dataset.i,1);P.gy.push(id);fx(s,m,c);spellTrig(s,m,id)})},
+ atk(e){act((s,m,o,C)=>{const i=+e.dataset.i,j=+e.dataset.j,x=s.p[m].field[i];if(!x||exh(x))return;if(j<0){if(s.p[o].field.length)return;x.done=(x.done||0)+1;const v=eatk(s,m,x);s.p[o].lp-=v;s.log.unshift(C[x.c].name+' hits directly for '+v+'!');return}const t=s.p[o].field[j];if(!t||prot(s,o,t))return;x.done=(x.done||0)+1;fight(s,m,i,o,j)})},
+ atkOld(e){act((s,m,o,C)=>{const a=s.p[m],d=s.p[o],i=+e.dataset.i,j=+e.dataset.j,x=a.field[i];if(!x||x.fresh||x.done)return;x.done=true;const n=C[x.c].name;
+  if(j<0){if(d.field.length)return;d.lp-=x.atk;s.log.unshift(`${n} hits directly for ${x.atk}!`);return}
+  const t=d.field[j];if(!t)return;const tn=C[t.c].name;
+  if(x.atk>t.atk){d.lp-=x.atk-t.atk;d.gy.push(d.field.splice(j,1)[0].c);s.log.unshift(`${n} destroys ${tn}`)}
+  else if(x.atk<t.atk){a.lp-=t.atk-x.atk;a.gy.push(a.field.splice(i,1)[0].c);s.log.unshift(`${n} is destroyed by ${tn}`)}
+  else{d.gy.push(d.field.splice(j,1)[0].c);a.gy.push(a.field.splice(i,1)[0].c);s.log.unshift(`${n} and ${tn} destroy each other`)}})},
+ end(){act((s,m,o)=>{const P=s.p[m],C=s.cards,r=P.field.filter(x=>x.ret);P.field=P.field.filter(x=>!x.ret);r.forEach(x=>{x.ret=0;s.p[o].field.push(x)});s.turn=o;s.tn++;s.sm=0;
+ s.p[o].field.forEach(x=>{x.fresh=false;x.done=0;x.ra=0;x.pc=0;if(x.sv&&!x.psy&&!match(C[x.c],'david')&&!match(C[x.c],'cyberpunk')&&Math.floor(Math.random()*4)===3){x.psy=1;s.log.unshift('🌀 '+C[x.c].name+' enters cyberpsychosis!')}});
+ s.log.unshift(s.names[o]+"'s turn");dr(s,o,1);evCheck(s,o);
+ [...s.p[o].field].filter(x=>x.psy).forEach(x=>{if(s.status==='over')return;const tg=[];['a','b'].forEach(q=>s.p[q].field.forEach((y,j)=>{if(y!==x)tg.push([q,j])}));const i=s.p[o].field.indexOf(x);if(i<0)return;x.done=9;if(!tg.length){const v=eatk(s,o,x);s.p[o].lp-=v;s.log.unshift('🌀 '+C[x.c].name+' lashes out at its owner for '+v)}else{const[q,j]=tg[Math.floor(Math.random()*tg.length)];fight(s,o,i,q,j)}})})}};
+function renderDuel(){const el=$('#duel');
+ if(!db){el.innerHTML='<p class="mu">Open this page signed in to claude.ai to duel. You can still design cards in the Cards tab.</p>';return}
+ const ms=seat();
+ if(!g||g.status==='lobby'){const sb=k=>g&&g.seats[k]?esc(g.names[k])+(g.seats[k]===me.id||me.isOwner||(g.seats[k]==='bot'&&ms)?` <button class="t" data-act="leave" data-s="${k}">${g.seats[k]===me.id?'Leave':g.seats[k]==='bot'?'Remove':'Kick'}</button>`:''):(me.id&&!ms?`<button data-act="sit" data-s="${k}">Take seat</button>`:'<span class="mu">open</span>')+(me.id?` <button class="t" data-act="bot" data-s="${k}">Add bot</button>`:'');
+  el.innerHTML=`<div class="pnl"><h3>Table</h3><p>Player A: ${sb('a')}</p><p>Player B: ${sb('b')}</p>${ms&&g.seats.a&&g.seats.b?'<button data-act="start">Start duel</button>':'<p class="mu">Two players take seats. Everyone else who opens the link just watches.</p>'}<p class="mu">${esc(note)}</p></div>`;return}
+ const P=g.p,C=g.cards,s0=ms||'a',o=OP(s0),my=ms&&g.turn===ms&&g.status==='play';
+ const pan=s=>`<div class="pn"><b>${esc(g.names[s])}${g.turn===s&&g.status==='play'?' ◀':''}</b> &nbsp; LP <span class="lp">${P[s].lp}</span> · ✋${P[s].hand.length} · 📚${P[s].deck.length} · ⚰️${P[s].gy.length} · XD ${(P[s].xd||[]).length}</div>`;
+ const fld=(s,z)=>`<div class="row">${P[s].field.map((m,i)=>tile(C[m.c],{z,i,atk:eatk(g,s,m),def:edef(g,m),d:exh(m),m:(m.pos==='d'?' DEF':'')+(m.sv?'⏱️':'')+(m.psy?'🌀':'')+(m.os?'🛡️':''),s:sel&&sel.z===z&&sel.i===i})).join('')||'<span class="mu">no monsters</span>'}</div>`;
+ let card=null,mon=null;
+ if(sel){if(sel.z==='h'&&ms)card=C[P[ms].hand[sel.i]];else if(sel.z==='f'){mon=P[s0].field[sel.i];card=mon&&C[mon.c]}else if(sel.z==='o'){mon=P[o].field[sel.i];card=mon&&C[mon.c]}else if(sel.z==='e'||sel.z==='oe'){const q=P[sel.z==='e'?s0:o].field.flatMap(m=>m.eq||[]);card=q[sel.i]&&C[q[sel.i]]}}
+ const zones=(s,z)=>{const pdz=g.pend&&g.pend[0],pm=pdz&&pdz.k==='mon'&&pdz.p===ms?pdz:null;const F=P[s].field,sp=[];F.forEach(m=>(m.eq||[]).forEach(id=>sp.push([id,C[m.c].name])));const mz=[0,1,2,3,4].map(i=>{const m=F[i];return `<div class="zn">${m?tile(C[m.c],{z,i,atk:eatk(g,s,m),def:edef(g,m),d:exh(m),m:(m.pos==='d'?' DEF':'')+(m.sv?' ⏱':'')+(m.psy?' 🌀':'')+(m.os?' 🛡':''),s:(sel&&sel.z===z&&sel.i===i)||(tgt&&(z==='f'||(tgt.k==='arrow'&&z==='o')))||(pm&&m&&(!pm.own||z==='f')&&(!pm.tag||match({name:'',tag:C[m.c].tag},pm.tag))&&!(pm.got&&pm.got.includes(m.u)))}):''}</div>`}).join('');const sz=[0,1,2,3,4].map(i=>{const e=sp[i];return `<div class="zn sz">${e?`<div class="c S" title="${esc(C[e[0]].name+' - '+dsc(C[e[0]])+' '+(C[e[0]].txt||''))}" data-z="${z==='o'?'oe':'e'}" data-i="${i}"><div class="a">${esc(C[e[0]].art)}</div><b>${esc(C[e[0]].name)}</b><div>on ${esc(e[1])}</div></div>`:''}</div>`}).join('');const R=h=>`<div class="zr">${h}</div>`;return `<div>${z==='o'?R(sz)+R(mz):R(mz)+R(sz)}</div>`};
+let det=tgt?'<div class="pnl">Tap '+(tgt.k==='arrow'?'any monster':'one of your monsters')+' <button class="t" data-act="tcancel">Cancel</button></div>':'';
+ if(card){det=`<div class="pnl"><b>${esc(card.art+' '+card.name)}</b> ${card.t==='M'?`ATK ${mon?eatk(g,sel.z==='o'?o:s0,mon):card.atk} / DEF ${card.def}`:'(Spell)'}<div class="mu">${esc(dsc(card))} ${esc(card.txt)}</div>`;
+  if(my&&sel.z==='h')det+=card.t==='M'?`${(()=>{const d=!smOK(g,ms,card)||P[ms].field.length>=5?' disabled':'';return `<button data-act="sum" data-p="a" data-i="${sel.i}"${d}>Summon (ATK)</button><button data-act="sum" data-p="d" data-i="${sel.i}"${d}>Summon (DEF)</button>`})()}`:card.fx&&card.fx.k==='arrow'?(P[ms].field.length||P[o].field.length?`<button data-act="tgt" data-k="arrow" data-i="${sel.i}">Fire arrow: choose target</button>`:'<span class="mu">No monsters to target.</span>'):card.fx&&card.fx.k==='equip'?(P[ms].field.length?`<button data-act="tgt" data-k="eq" data-i="${sel.i}">Equip: choose monster</button>`:'<span class="mu">Needs a monster on your field.</span>'):card.fx&&card.fx.k==='sande'?`<button data-act="sand" data-i="${sel.i}" data-j="-1">Add David</button>`+(P[ms].field.length?`<button data-act="tgt" data-k="sand" data-i="${sel.i}">Attach: choose monster</button>`:''):`<button data-act="spl" data-i="${sel.i}">Activate</button>`;
+  if(my&&sel.z==='f'){if(exh(mon))det+='<div class="mu">This monster can\'t attack right now.</div>';else{P[o].field.forEach((t,j)=>prot(g,o,t)?0:det+=`<button data-act="atk" data-i="${sel.i}" data-j="${j}">Attack ${esc(C[t.c].name)}</button>`);if(!P[o].field.length)det+=`<button data-act="atk" data-i="${sel.i}" data-j="-1">Direct attack</button>`}}
+  if(my&&sel.z==='f'&&card.id==='p14'&&!mon.ra)det+='<button data-act="rip">Ripperdoc: install a card from hand</button>';if(my&&sel.z==='f'&&mon&&!mon.fresh&&!mon.pc)det+=`<button data-act="pos" data-i="${sel.i}">Switch to ${mon.pos==='d'?'ATK':'DEF'} position</button>`;if(my&&sel.z==='f'&&card.ch)det+=`<button data-act="chicaA" data-i="${sel.i}">Destroy a spell: +500 DEF</button>`;det+='</div>'}
+ const pd=g.pend&&g.pend[0];if(pd)det=pd.p===ms?pendHtml(pd,C):'<div class="pnl mu">Opponent is choosing...</div>';if(rip&&!pd)det=`<div class="pnl"><b>Choose a card to install</b> <button class="t" data-act="tcancel">Cancel</button><div class="row">${P[ms].hand.map((id,i)=>[id,i]).filter(([id])=>C[id].fx&&(C[id].fx.k==='equip'||C[id].fx.k==='sande')).map(([id,i])=>`<div data-act="ripc" data-i="${i}">${tile(C[id])}</div>`).join('')||'<span class="mu">No equip cards in hand.</span>'}</div></div>`;const ban=g.status==='over'?`🏆 ${esc(g.names[g.winner])} wins!`:`Turn ${g.tn}: ${esc(g.names[g.turn])}${my?' — your move':''}`;
+ el.innerHTML=pan(o)+zones(o,'o')+`<div class="ban">${ban}</div>`+zones(s0,'f')+pan(s0)+(ms?`<div class="mu">Extra deck: ${(P[ms].xd||[]).map(id=>esc(C[id].name)).join(', ')||'empty'}</div>`:'')+
+  (ms?`<div class="row">${P[ms].hand.map((id,i)=>tile(C[id],{z:'h',i,s:sel&&sel.z==='h'&&sel.i===i})).join('')}</div>`:'<p class="mu">Spectating — hands are hidden.</p>')+det+
+  (my&&(P[ms].xd||[]).some(id=>match(C[id],'purple'))&&P[ms].field.filter(x=>match({name:'',tag:C[x.c].tag},'animatronic')).length>=3?'<button data-act="purple">Summon Purple Guy (return 3 animatronics)</button>':'')+(my?'<button data-act="end">End turn</button>':'')+(g.status==='over'&&ms?'<button data-act="start">New duel</button>':'')+['a','b'].filter(k=>g.seats[k]&&(g.seats[k]===me.id||me.isOwner||(g.seats[k]==='bot'&&ms))).map(k=>`<button class="t" data-act="leave" data-s="${k}">${g.seats[k]===me.id?'Leave table':'Kick '+esc(g.names[k])}</button>`).join('')+
+  `<div class="mu">${g.log.slice(0,4).map(esc).join('<br>')}</div>`}
+function draft(){const t=$('#t').value,k=$('#fk').value,L=[k?{k,n:fxv(k,$('#fn').value),tg:$('#tg').value,src:$('#src').value}:null,...[...document.querySelectorAll('.xe')].map(readE)].filter(Boolean),au=[...document.querySelectorAll('.ae')].map(r=>{const q=r.querySelectorAll('input');return{t:q[0].value||'self',n:q[1].value}}).filter(u=>+u.n);
+ return clean({id:'p',name:$('#n').value||'Your card',t,art:$('#art').value||'❓',atk:$('#atk').value,def:$('#def').value,fx:L[0]||null,xs:L.slice(1),mx:readE($('#mxr')),au,pr:$('#prt').value?{t:$('#prt').value,os:$('#pro').checked}:null,ed:$('#ed').checked,xd:$('#xdb').checked,tag:$('#tag').value,txt:$('#tx').value})}
+function draftOld(){const t=$('#t').value,k=$('#fk').value;$('#st').style.display=t==='M'?'':'none';
+ return clean({id:'p',name:$('#n').value||'Your card',t,art:$('#art').value||'❓',atk:$('#atk').value,def:$('#def').value,fx:k?{k,n:k==='draw'?cl($('#fn').value||1,1,3):k==='destroy'?0:$('#fn').value||500,tg:$('#tg').value,src:$('#src').value}:null,tag:$('#tag').value,txt:$('#tx').value})}
+function renderCards(){const d=draft();$('#pv').innerHTML=tile(d)+`<div class="mu">${esc(dsc(d))}<br>${esc(d.txt)}</div>`;
+ $('#lib').innerHTML=ST.concat(custom).map(c=>`<div class="lib">${tile(c)}<div class="mu">${esc(dsc(c)||'Vanilla')} ${esc(c.txt)}</div></div>`).join('')}
+function render(){sndCheck();$('#duel').hidden=tab!=='duel';$('#cards').hidden=tab!=='cards';$('#deckv').hidden=tab!=='deck';document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));if(tab==='duel')renderDuel();else if(tab==='deck')renderDeck();else renderCards();botCheck()}
+function botCheck(){if(botT||!g||g.status!=='play'||!me.id)return;const pd=g.pend&&g.pend[0],k=pd?pd.p:g.turn;if(g.seats[k]!=='bot'||g.seats[OP(k)]!==me.id)return;botT=setTimeout(botStep,900)}
+function botStep(){botT=0;if(!g||g.status!=='play')return;const pd=g.pend&&g.pend[0];
+ if(pd){if(g.seats[pd.p]!=='bot')return;FORCE=pd.p;try{const C=g.cards,o=OP(pd.p);
+  if(pd.k==='pick')return A.pick({dataset:{i:0}});if(pd.k==='pos')return A.posc({dataset:{v:'a'}});if(pd.k==='opt')return A.optc({dataset:{v:'y'}});if(pd.k==='ch')return A.chc({dataset:{i:0}});
+  if(pd.k==='mon'){for(const z of ['f','o'])for(let i=0;i<g.p[z==='f'?pd.p:o].field.length;i++){const t=g.p[z==='f'?pd.p:o].field[i];if((!pd.own||z==='f')&&(!pd.tag||match(tagOf(C[t.c]),pd.tag))&&!(pd.got&&pd.got.includes(t.u)))return A.monpick({dataset:{z,i}})}return A.pskip()}}finally{FORCE=null}return}
+ if(g.seats[g.turn]!=='bot')return;const b=g.turn,o=OP(b),P=g.p[b],Q=g.p[o],C=g.cards;FORCE=b;
+ try{const si=P.hand.findIndex(id=>{const f=C[id].fx;return C[id].t==='S'&&f&&['dmg','heal','draw','destroy','boost','ss','add','steal'].includes(f.k)&&((f.k!=='destroy'&&f.k!=='steal')||Q.field.length)});
+ if(si>=0)return A.spl({dataset:{i:si}});
+ if(P.field.length<5){let bi=-1,ba=-1;P.hand.forEach((id,i)=>{if(C[id].t==='M'&&smOK(g,b,C[id])&&C[id].atk>ba){ba=C[id].atk;bi=i}});if(bi>=0)return A.sum({dataset:{i:bi,p:'a'}})}
+ for(let i=0;i<P.field.length;i++){const x=P.field[i];if(exh(x))continue;const a=eatk(g,b,x);let j=-1,bj=-1;Q.field.forEach((t,k)=>{const e=t.pos==='d'?edef(g,t):eatk(g,o,t);if(!prot(g,o,t)&&e<a&&e>bj){bj=e;j=k}});if(j>=0||!Q.field.length)return A.atk({dataset:{i,j}})}
+ A.end()}finally{FORCE=null}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;return render()}
+ const z=e.target.closest('[data-z]');if(z){const pd0=g&&g.pend&&g.pend[0];if(pd0&&pd0.k==='mon'&&pd0.p===seat()&&(z.dataset.z==='f'||z.dataset.z==='o')){A.monpick({dataset:{z:z.dataset.z,i:z.dataset.i}});return render()}if(tgt&&(z.dataset.z==='f'||(tgt.k==='arrow'&&z.dataset.z==='o'))){const q=tgt;tgt=null;A[q.k]({dataset:{i:q.i,j:+z.dataset.i,z:z.dataset.z}});return render()}sel={z:z.dataset.z,i:+z.dataset.i};return render()}
+ const b=e.target.closest('[data-act]');if(b&&A[b.dataset.act])A[b.dataset.act](b)});
+document.querySelectorAll('#cards input,#cards select').forEach(x=>x.addEventListener('input',renderCards));
+$('#sv').onclick=async()=>{const d=draft();if(!$('#n').value.trim())return $('#sm').textContent='Give it a name.';
+ if(d.t==='S'&&!d.fx)return $('#sm').textContent='Spells need an effect.';if(!db)return $('#sm').textContent='Sign in to save.';
+ d.id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+ try{await db.collection('cards').doc(d.id).set(d);$('#sm').textContent='Saved!';$('#n').value=''}catch(e){$('#sm').textContent='Could not save.'}};
+let SND=false,AC=null,lastLog=null;
+try{SND=localStorage.getItem('cd_snd')==='1'}catch(e){}
+$('#snd').checked=SND;
+$('#snd').onchange=e=>{SND=e.target.checked;try{localStorage.setItem('cd_snd',SND?'1':'0')}catch(x){}if(SND)beep(600,.12)};
+function beep(f,d,t){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=t||'square';o.frequency.value=f;v.gain.value=.05;o.connect(v);v.connect(AC.destination);o.start();v.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+function sndCheck(){if(!g||!g.log||!g.log.length)return;const l=g.log[0];if(lastLog===null){lastLog=l;return}if(l===lastLog)return;lastLog=l;if(!SND)return;if(/wins/.test(l))[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle'),i*140));else if(/destroy|falls|lashes|hits directly|pierces/.test(l))beep(110,.3,'sawtooth');else if(/summon|revive|equip|install|attach|awakens/i.test(l))beep(660,.15,'square');else if(/turn$/.test(l))beep(440,.1,'sine');else beep(330,.12,'triangle')}
+$('#mxr').innerHTML=effRow('mx');
+$('#axe').onclick=()=>{if(document.querySelectorAll('.xe').length<3){$('#xr').insertAdjacentHTML('beforeend',effRow('xe'));renderCards()}};
+$('#aau').onclick=()=>{if(document.querySelectorAll('.ae').length<3){$('#ar').insertAdjacentHTML('beforeend','<div class="ae g2"><input placeholder="Aura tag or self"><input type="number" placeholder="+ATK"></div>');renderCards()}};
+$('#cards').addEventListener('input',renderCards);$('#cards').addEventListener('change',renderCards);
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},SL=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const gid=()=>{let i=LS('cd_id');if(!i){i='u'+Math.random().toString(36).slice(2,10);SL('cd_id',i)}return i};
+let store={},docL={},colL={},peer=null,conns=[],hostConn=null,role='host',room='';
+try{store=JSON.parse(LS('cd_store')||'{}')||{}}catch(e){store={}}
+const nMsg=t=>{$('#ns').textContent=t};
+function nShow(){$('#ns').innerHTML=role==='host'?(peer&&room?`Room code: <b>${esc(room)}</b> &middot; ${conns.filter(c=>c.open).length} connected.<br><button class="t" id="shr">Share invite link</button><br>Keep this page open on screen while friends join.`:'Playing locally. Press Invite friends to get a room code.'):'Joined a friend\'s room.';const b=$('#shr');if(b)b.onclick=nShare}
+function nShare(){const u=location.href.split('#')[0]+'#join='+room;if(navigator.share)navigator.share({title:'Card Duel',text:'Join my Card Duel room',url:u}).catch(()=>{});else if(navigator.clipboard){navigator.clipboard.writeText(u);nMsg('Invite link copied: '+u)}else nMsg(u)}
+const fire=()=>{Object.values(docL).flat().forEach(f=>f());Object.values(colL).flat().forEach(f=>f())};
+function applySet(path,data){store[path]=data;if(role==='host')SL('cd_store',JSON.stringify(store));(docL[path]||[]).forEach(f=>f());(colL[path.split('/')[0]]||[]).forEach(f=>f())}
+const bcast=m=>conns.forEach(c=>{if(c.open)c.send(m)});
+function netSet(path,data){if(path==='decks/'+me.id)SL('cd_deck',JSON.stringify(data));if(role==='host'){applySet(path,data);bcast({t:'set',path,data})}else if(hostConn&&hostConn.open)hostConn.send({t:'set',path,data})}
+const snapOf=p=>({exists:p in store,data:()=>store[p]});
+const qOf=c=>({docs:Object.keys(store).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.slice(c.length+1),data:()=>store[k]}))});
+const mkdb={doc:p=>({set:async d=>netSet(p,JSON.parse(JSON.stringify(d))),get:async()=>snapOf(p),onSnapshot:f=>{(docL[p]=docL[p]||[]).push(()=>f(snapOf(p)));f(snapOf(p))}}),collection:c=>({doc:i=>mkdb.doc(c+'/'+i),onSnapshot:f=>{(colL[c]=colL[c]||[]).push(()=>f(qOf(c)));f(qOf(c))}})};
+function nHost(){if(peer)return;if(typeof Peer==='undefined')return nMsg('Needs an internet connection to invite friends.');role='host';me.isOwner=true;const pid=LS('cd_pid')||'cduel-'+Math.random().toString(36).slice(2,8);peer=new Peer(pid);
+ peer.on('open',id=>{room=id;SL('cd_pid',id);nShow()});
+ peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+ peer.on('connection',c=>{conns.push(c);c.on('open',()=>{c.send({t:'full',store});nShow()});c.on('data',m=>{if(m&&m.t==='set'&&typeof m.path==='string'){applySet(m.path,m.data);bcast(m)}});c.on('close',()=>{conns=conns.filter(x=>x!==c);nShow()})});
+ peer.on('error',e=>{if(e.type==='unavailable-id'){SL('cd_pid','');peer=null;nHost()}else nMsg('Connection problem: '+e.type)})}
+function nJoin(code){code=String(code).trim().replace(/^.*join=/,'');if(typeof Peer==='undefined')return nMsg('Needs an internet connection to join.');if(peer){try{peer.destroy()}catch(e){}}conns=[];role='guest';me.isOwner=false;nMsg('Connecting...');peer=new Peer();
+ peer.on('open',()=>{hostConn=peer.connect(code,{reliable:true});hostConn.on('open',()=>nMsg('Connected! Open the Duel tab and take a seat.'));setTimeout(()=>{if(hostConn&&!hostConn.open)nMsg('Still not connected. Ask the host to keep the page open on screen, then try again.')},15000);
+  hostConn.on('data',m=>{if(m.t==='full'){store=m.store||{};fire();nShow();try{const d=JSON.parse(LS('cd_deck')||'null');if(d&&d.counts)netSet('decks/'+me.id,d)}catch(e){}const r=store['decks/'+me.id];if(r&&r.counts&&!Object.keys(deck).length)deck=r.counts;render()}else if(m.t==='set')applySet(m.path,m.data)});
+  hostConn.on('close',()=>nMsg('Disconnected from the host.'));
+  hostConn.on('error',()=>nMsg('Could not reach that room.'))});
+ peer.on('error',e=>nMsg(e.type==='peer-unavailable'?'That room is not open. Ask the host to keep the page open and press Invite friends.':'Could not connect: '+e.type))}
+(async()=>{me={id:gid(),name:LS('cd_name')||'Player '+(10+Math.floor(Math.random()*90)),isOwner:true};SL('cd_name',me.name);
+ try{const d=JSON.parse(LS('cd_deck')||'null');if(d&&d.counts){deck=d.counts;applySet('decks/'+me.id,d)}}catch(e){}
+ $('#nm').value=me.name;$('#nm').oninput=e=>{me.name=e.target.value.trim()||'Player';SL('cd_name',me.name)};
+ $('#inv').onclick=nHost;$('#jn').onclick=()=>{const v=$('#jc').value.trim();if(v)nJoin(v)};
+ db=mkdb;try{document.addEventListener('visibilitychange',()=>{if(!document.hidden&&peer&&peer.disconnected&&role==='host'){try{peer.reconnect()}catch(e){}}})}catch(e){}db.doc('games/main').onSnapshot(s=>{g=s.exists?s.data():null;render()});db.collection('cards').onSnapshot(q=>{custom=q.docs.map(d=>clean({...d.data(),id:d.id}));render()});nShow();render();try{const hm=(location.hash||'').match(/join=([\w-]+)/);if(hm){$('#jc').value=hm[1];nJoin(hm[1])}}catch(e){}})();
+</script></body></html>
